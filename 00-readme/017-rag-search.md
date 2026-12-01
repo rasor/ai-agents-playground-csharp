@@ -15,7 +15,7 @@ The resouce we need for this is a **FoundryIQ** service - also called **Azure Se
 * The created foundry2026-iq contains `knowledge bases and sources`. It has a public address [foundry2026-iq.search.windows.net](https://foundry2026-iq.search.windows.net)  
 ![portal-create-foundryiq](./img/017-portal-created-foundryiq.png)
 * Here is a diagram of a `FoundryIQ` loop: The `Knowledge base` is yellow. The `Knowledge sources` are green  
-![FoundryIQ](https://techcommunity.microsoft.com/t5/s/gxcuf89792/images/bS00NTI0ODUyLWtLcFVXTw?revision=27)
+[![FoundryIQ](https://techcommunity.microsoft.com/t5/s/gxcuf89792/images/bS00NTI0ODUyLWtLcFVXTw?revision=27)](https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/foundry-iq-improve-recall-by-up-to-54-with-knowledge-bases/4524852#community-4524852-toc-hId--434416045)  
 * The overview page gives you some get started links:  
 ![portal-create-foundryiq](./img/017-portal-foundryiq-getstarted.png)
 
@@ -162,12 +162,25 @@ Voila - you got your **knowledge base** using a free **instant** model.
 
 Read the [docs for Knowledge Base](https://learn.microsoft.com/en-us/rest/api/searchservice/knowledge-bases/create-or-update?view=rest-searchservice-2026-10-01&tabs=HTTP#request-body) if you need (more) details.  
 
-We can now test it. Prompt: 
+In Foundry it seems like we still have some permission issues, though.
+![earth-at-night-kb](./img/017-foundry-knowledgebase-earth-at-night-kb.png)
+
+Lets try to test it. Prompt: 
 ```prompt
 Why do suburban belts display larger December brightening than urban cores even though absolute light levels are higher downtown? Why is the Phoenix nighttime street grid is so sharply visible from space, whereas large stretches of the interstate between midwestern cities remain comparatively dim?
 ```
 
 ![test-foundryiq-knowledgebase1](./img/017-portal-test-foundryiq-knowledgebase1.png) 
+
+It didn't respond with answers from the knowledge source.  
+
+Then deleted the earth-at-night-kb and instead tried to create earth-at-night-kb2 via Foundry - with outputMode:extractiveData
+![create-knowledgebase](./img/017-foundry-create-knowledgebase.png).  
+
+But same issue with that one. 
+It didn't respond with answers from the knowledge source. Neityher with Minimal nor low effort.  
+
+Then changed to outputMode:answerSynthesis - still no results.
 
 
 ## Refs
@@ -187,5 +200,14 @@ Why do suburban belts display larger December brightening than urban cores even 
     * [RAG Pipeline Architecture](https://www.linkedin.com/posts/ravena-o_want-to-build-a-production-ready-rag-system-share-7527000522097180672-ojz7/)
   * Aakash: [The end of Chunking. Vectorless RAG Explained](https://lnkd.in/p/e3H4jcSa)
     * Github: [PageIndex: Vectorless, Reasoning-based RAG](https://github.com/VectifyAI/PageIndex)
-
+  * Vid: [RAG and Fine-Tuning Explained](https://www.linkedin.com/learning/rag-and-fine-tuning-explained/rag-fine-tuning-and-the-enterprise)
+    * More vids from [Morten Rand-Hendriksen](https://www.linkedin.com/learning/instructors/morten-rand-hendriksen)
+  * Vid: [Azure for Developers: Retrieval-Augmented Generation (RAG) with Azure AI](https://www.linkedin.com/learning/azure-for-developers-retrieval-augmented-generation-rag-with-azure-ai/intro-video-to-be-renamed)
+    * Code: [azure-for-developers-retrieval-augmented-generation-rag-with-azure-ai](https://github.com/LinkedInLearning/azure-for-developers-retrieval-augmented-generation-rag-with-azure-ai)
+    * Code: [hands-on-ai-building-rag-solutions-with-azure-ai-foundry-5277000](https://github.com/LinkedInLearning/hands-on-ai-building-rag-solutions-with-azure-ai-foundry-5277000)
+    * More from [Ziggy Zulueta](https://www.linkedin.com/learning/instructors/ziggy-zulueta)
+* LLM
+  * [Intelligence vs Price](https://cloudprice.net/models/providers/azure_aifoundry?sortField=coding_index&sortOrder=false)
+  * [LLM Leaderboard](https://llm-stats.com/leaderboards/llm-leaderboard?sort=index_code%3Adesc)  
+ 
 ---
