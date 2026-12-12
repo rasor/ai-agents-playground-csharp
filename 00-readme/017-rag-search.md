@@ -181,7 +181,7 @@ When you press on `debug` you can see details of what happened.
   * [LLM Leaderboard](https://llm-stats.com/leaderboards/llm-leaderboard?sort=index_code%3Adesc)  
 
 
-## [LinkedIn Post](https://www.linkedin.com/feed/update/urn:li:activity:..../)
+## [LinkedIn Post](https://www.linkedin.com/feed/update/urn:li:share:7537613142281850880/)
 
 ---
 # Next up
