@@ -15,7 +15,9 @@
 * 015 [Chat with a prompt-agent](./015-chat-with-agent.md)
   * Zooming in on 013 and look at details.
 * 016 [Quickstart: Build a toolbox and use it with a hosted agent](./016-agent-uses-toolbox.md)
-  * Deploy and Agent that uses a group of MCP servers via a so-called Toolbox.  
+  * Deploy an Agent that uses a group of MCP servers via a so-called Toolbox.  
+* 017 [Quickstart: Agentic retrieval in the Azure portal](./017-rag-search.md)
+  * Create RAG-search: Deploy Foundry IQ and a .json file. Index the file and use Foundry IQ to search for data in it
 
 # HowTo
 * [C# AI Agent Frameworks — Beginner to Expert](chats/csharp-ai-agent-frameworks.md)

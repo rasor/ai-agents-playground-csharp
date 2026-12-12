@@ -30,5 +30,5 @@ You did this before in 011. With that you can test the first hole through:
 ## [LinkedIn Post](...)
 
 ---
-## Next up
-* 016 [...](./016.md)
+# Next up
+* 016 [Create a MCP toolbox](./016-agent-uses-toolbox.md)

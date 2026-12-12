@@ -58,6 +58,8 @@ az storage account list -g foundry2026-westus3
 On your Azure Blob Storage account (IAM Scope), assign 
 * **Storage Blob Data Contributor** (IAM Role) to the managed identity of your Foundry IQ service (IAM Name).  
 ![blob-access-to-foundryiq](./img/017-portal-blob-access-to-foundryiq.png)
+* **Storage Blob Data Reader** (IAM Role) to yourself (IAM Name) or to a group that needs access.  
+![foundry-access-to-foundryiq](./img/017-portal-create-blob-container2.png)
 
 On your Microsoft Foundry resource (IAM Scope), assign 
 * **Cognitive Services User** (IAM Role) to the managed identity of your Foundry IQ service (IAM Name).  
@@ -89,19 +91,15 @@ Model is now deployed
 
 We need a `Chat completion` model for the FoundryIQ Knowlegde base.  
 It runs queries towards knowledge sources and merge results and answer.  
+![chatcompletion](./img/017-foundry-catalog-model-chatcompletion.png)  
 
-We want to use the playground (= **Instant**) model `gpt-5-mini`. That model we can immediately use without deploying it - meaning we are not charged using it in this testing phase.  
-But we need its url address and its apikey. We can find it in Foundry Catalog by filtering on `Instant` and `Chat Completion`:  
-![chatcompletion-instant](./img/017-foundry-catalog-model-chatcompletion-instant.png)  
+Select Gpt-4.1-mini  
+![gpt41mini1](./img/017-foundry-catalog-model-gpt41mini1.png)  
 
-Select Gpt-5-mini  
-![gpt5mini1](./img/017-foundry-catalog-model-gpt5mini1.png)  
+We now have two models deployed as serverless
+![models-deployed](./img/017-foundry-models-deployed.png)  
 
-Press Key button to get `Endpoint` and `key` and copy both.  
-![gpt5mini-key](./img/017-foundry-model-playground-gpt5mini-key.png)  
-You will need those two, when creating FoundryIQ Knowlegde base.  
-
-### 4. Create knowledge source
+### 4a. Create knowledge source
 
 Knowledge source is a collection in your FoundryIQ in Azure.  
 Select Azure blob  
@@ -111,91 +109,63 @@ Select the vectorizer
 ![create-foundryiq-knowledgesource-blob-indexed](./img/017-portal-create-foundryiq-knowledgesource-blob-indexed2.png)
 
 Create Azure blob source `earth-at-night-ks`  
-![create-foundryiq-knowledgesource-blob-indexed](./img/017-portal-create-foundryiq-knowledgesource-blob-indexed2.png)
+![create-foundryiq-knowledgesource-blob-indexed](./img/017-portal-create-foundryiq-knowledgesource-blob-indexed3.png)
 
 Azure blob source created `earth-at-night-ks`  
 ![created-foundryiq-knowledgesource-blob-indexed](./img/017-portal-created-foundryiq-knowledgesource-blob-indexed.png)
 
+### 4b. Testing the knowledge source index
+
+* Click on `earth-at-night-ks`  - then click on `earth-at-night-ks-index`
+* Search for `Phoenix nighttime street grid visibility from space`
+Nothing found!
+![create-foundryiq-knowledgebase2](./img/017-portal-testing-foundryiq-knowledgesource-blob-indexed1.png)  
+* With Elevated rights we can verify that we do have data.  
+![create-foundryiq-knowledgebase2](./img/017-portal-testing-foundryiq-knowledgesource-blob-indexed2.png)  
+* The fix was to give me - the user **Storage Blob Data Reader** [access to the blob](#2b-configure-access).  
+
 ### 5. Create knowledge base
 
-Knowledge base is a collection in your FoundryIQ in Azure.  
-But we have an issue.
-If we select `Add knowlegde base` we in next step add `knowledge source`, but we cannot add an **Instant** `Chat completion` model.  
-We can only add a **Deployed** `Chat completion` model via that UI.  
-![create-foundryiq-knowledgebase1](./img/017-portal-create-foundryiq-knowledgebase1.png)  
+A Knowledge base is an encaptiolation of an information domain e.g. Technical support knowlegde base.  
+In FoundryIQ in Azure you have a collection of them.  
 
-A workaround is to use the `Add knowlegde base (JSON)` option. So now you will need the endpoint and key from [3b.](#3b-deploy-chat-completion-model) for the **Instant** `Chat Completion` model.  
-You will see  
-![create-foundryiq-knowledgebase2](./img/017-portal-create-foundryiq-knowledgebase2.png)   
+Here it is added via Foundry Knowledge, where already deployed Chat completion model and knowledge source has been selected:  
+![create-knowledgebase-41](./img/017-foundry-create-knowledgebase-41.png)  
 
-Replace it with  
-```json
-{
-  "name": "earth-at-night-kb",
-  "description": "",
-  "knowledgeSources": [
-    {
-      "name": "earth-at-night-ks"
-    }
-  ],
-  "models": [
-    {
-      "kind": "azureOpenAI",
-      "azureOpenAIParameters": {
-        "resourceUri": "<YOUR AZURE OPENAI RESOURCE URI>",
-        "apiKey": "<YOUR AZURE OPENAI API KEY>",
-        "deploymentId": "gpt-5-mini",
-        "modelName": "gpt-5-mini"
-      }
-    }
-  ],
-  "retrievalInstructions": "Provide a two sentence concise and informative answer based on the retrieved documents.",
-  "retrievalReasoningEffort": {
-    "kind": "low"
-  },
-  "outputMode": "answerSynthesis"
-}
-```
-To get access to gpt-5-mini model you need to truncate **endpoint**, so remove everything after `.services.ai.azure.com`.  
-Then replace **resourceUri** and **apiKey** with **truncated endpoint** and **key** from 3b and `Save` it.  
-Voila - you got your **knowledge base** using a free **instant** model.   
-
-Read the [docs for Knowledge Base](https://learn.microsoft.com/en-us/rest/api/searchservice/knowledge-bases/create-or-update?view=rest-searchservice-2026-10-01&tabs=HTTP#request-body) if you need (more) details.  
-
-In Foundry it seems like we still have some permission issues, though.
-![earth-at-night-kb](./img/017-foundry-knowledgebase-earth-at-night-kb.png)
-
-Lets try to test it. Prompt: 
+We can now test it via Azure. Prompt: 
 ```prompt
 Why do suburban belts display larger December brightening than urban cores even though absolute light levels are higher downtown? Why is the Phoenix nighttime street grid is so sharply visible from space, whereas large stretches of the interstate between midwestern cities remain comparatively dim?
 ```
 
-![test-foundryiq-knowledgebase1](./img/017-portal-test-foundryiq-knowledgebase1.png) 
+![test-foundryiq-knowledgebase2](./img/017-portal-test-foundryiq-knowledgebase2.png) 
+The response give reference to the sources.  
 
-It didn't respond with answers from the knowledge source.  
-
-Then deleted the earth-at-night-kb and instead tried to create earth-at-night-kb2 via Foundry - with outputMode:extractiveData
-![create-knowledgebase](./img/017-foundry-create-knowledgebase.png).  
-
-But same issue with that one. 
-It didn't respond with answers from the knowledge source. Neityher with Minimal nor low effort.  
-
-Then changed to outputMode:answerSynthesis - still no results.
-
+When you press on `debug` you can see details of what happened.
+![test-foundryiq-knowledgebase3](./img/017-portal-test-foundryiq-knowledgebase3.png) 
+* if count = 0, then it is a good clue that you might be missing permission to access the blob.
+* if the answer is only retrived from one query and you want more details then `Reasoning effort` is probably `Minimal`. increase it to `Low` - then the knowledge base will break up your question in several parts and get more info from several queries.  
 
 ## Refs
+* Azure
+  * [Azure Resource Graph Explorer](https://portal.azure.com/#view/Microsoft_Azure_Resources/ArgExplorer.ReactView)
 * Foundry
+  * [Microsoft Foundry capability reference](https://learn.microsoft.com/en-us/azure/foundry/concepts/capability-reference)
   * [Deploy Microsoft Foundry Models in the Foundry portal](https://learn.microsoft.com/en-us/azure/foundry/foundry-models/how-to/deploy-foundry-models)
 * Foundry IQ
-  * MS Vid: [Foundry IQ for Multi-Source AI Knowledge Bases](https://www.youtube.com/watch?v=bHL1jbWjJUc)
+  * ! MS Vid: [Foundry IQ for Multi-Source AI Knowledge Bases](https://www.youtube.com/watch?v=bHL1jbWjJUc)
   * [What is managed identities for Azure resources?](https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/overview)
   * [Configure a Foundry IQ (Azure AI Search) service to connect using a managed identity](https://learn.microsoft.com/en-us/azure/search/search-how-to-managed-identities?tabs=cli-sys%2Cportal-user#create-a-system-managed-identity)
   * [Troubleshooting - Connect a Foundry IQ (Azure AI Search) knowledge base to Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/foundry-iq-connect?tabs=search%2Cpython#troubleshooting)
+  * [Test role assignments](https://learn.microsoft.com/en-us/azure/search/search-security-rbac?tabs=cli%2Ctest-portal#test-role-assignments)
+  * [Quickstart: Use Search explorer to run queries in the Azure portal](https://learn.microsoft.com/en-us/azure/search/search-explorer)
+  * [Query-time ACL and RBAC enforcement in Foundry IQ](https://learn.microsoft.com/en-us/azure/search/search-query-access-control-rbac-enforcement)
+  * [Connect to Foundry IQ using roles](https://learn.microsoft.com/en-us/azure/search/search-security-rbac?tabs=portal%2Ctest-portal%2Ckb-cli)
 * Azure Blob Storage
   * VSCode extension: [Azure Storage](https://marketplace.visualstudio.com/items?itemName=ms-azuretools.vscode-azurestorage)
   * [Azure Blob Storage pricing](https://azure.microsoft.com/en-us/pricing/details/storage/blobs/)
   * [Create an Azure storage account](https://learn.microsoft.com/en-us/azure/storage/common/storage-account-create?tabs=azure-cli)
 * RAG
+  * [Retrieval augmented generation (RAG) and indexes](https://learn.microsoft.com/en-us/azure/foundry/concepts/retrieval-augmented-generation)
   * Ravena: [RAG Project Structure Example](https://lnkd.in/p/eFeWUpS7)
     * [RAG Pipeline Architecture](https://www.linkedin.com/posts/ravena-o_want-to-build-a-production-ready-rag-system-share-7527000522097180672-ojz7/)
   * Aakash: [The end of Chunking. Vectorless RAG Explained](https://lnkd.in/p/e3H4jcSa)
@@ -209,5 +179,10 @@ Then changed to outputMode:answerSynthesis - still no results.
 * LLM
   * [Intelligence vs Price](https://cloudprice.net/models/providers/azure_aifoundry?sortField=coding_index&sortOrder=false)
   * [LLM Leaderboard](https://llm-stats.com/leaderboards/llm-leaderboard?sort=index_code%3Adesc)  
- 
+
+
+## [LinkedIn Post](https://www.linkedin.com/feed/update/urn:li:activity:..../)
+
 ---
+# Next up
+* 018 [...](./018-....md)

@@ -363,3 +363,5 @@ azd ai agent --help
 ## [LinkedIn Post](https://www.linkedin.com/feed/update/urn:li:activity:7529829556065689600/)
 
 ---
+# Next up
+* 017 [Create RAG-search](./017-rag-search.md)
